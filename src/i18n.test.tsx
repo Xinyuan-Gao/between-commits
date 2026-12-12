@@ -61,7 +61,7 @@ describe("界面语言", () => {
   });
 
   it("优先恢复保存的选择，切换时即时更新并持久化", () => {
-    localStorage.setItem("oil-git.language", "zh-CN");
+    localStorage.setItem("between-commits.language", "zh-CN");
     function Harness() {
       const { language, setLanguage, t } = useI18n();
       return (
@@ -77,15 +77,15 @@ describe("界面语言", () => {
     );
     expect(screen.getByRole("button").textContent).toBe("分支 / zh-CN");
     fireEvent.click(screen.getByRole("button"));
-    expect(screen.getByRole("button").textContent).toBe("History / en");
-    expect(localStorage.getItem("oil-git.language")).toBe("en");
+    expect(screen.getByRole("button").textContent).toBe("Branches / en");
+    expect(localStorage.getItem("between-commits.language")).toBe("en");
     view.unmount();
     render(
       <LanguageProvider>
         <Harness />
       </LanguageProvider>,
     );
-    expect(screen.getByRole("button").textContent).toBe("History / en");
+    expect(screen.getByRole("button").textContent).toBe("Branches / en");
   });
 
   it("动态插值保留参数，英语错误摘要提供可展开的原始诊断", () => {

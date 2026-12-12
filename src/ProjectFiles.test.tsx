@@ -147,12 +147,15 @@ beforeEach(() => {
     more: vi.fn(),
     retryHistory: vi.fn(),
   };
-  vi.mocked(request).mockImplementation(
-    ((command: string, args?: Record<string, unknown>) =>
-      new Promise<unknown>((resolve, reject) =>
-        calls.push({ command, args: args ?? {}, resolve, reject }),
-      )) as typeof request,
-  );
+  vi.mocked(request).mockImplementation(((
+    command: string,
+    args?: Record<string, unknown>,
+  ) =>
+    command === "get_branch_overview"
+      ? new Promise(() => {})
+      : new Promise<unknown>((resolve, reject) =>
+          calls.push({ command, args: args ?? {}, resolve, reject }),
+        )) as typeof request);
 });
 
 afterEach(() => {
@@ -319,7 +322,7 @@ describe("项目文件树与单文件历史", () => {
   });
 
   it("快照视图复用图片、LFS 与二进制十六进制预览，并支持双语切换", () => {
-    localStorage.setItem("oil-git.language", "en");
+    localStorage.setItem("between-commits.language", "en");
     const onViewHistory = vi.fn();
     const { rerender } = render(
       <LanguageProvider>

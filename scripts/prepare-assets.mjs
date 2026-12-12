@@ -1,3 +1,4 @@
+import "./prepare-branding.mjs";
 import "./prepare-icons.mjs";
 import fs from "node:fs";
 const palettes = JSON.parse(

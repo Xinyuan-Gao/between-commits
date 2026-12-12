@@ -6,6 +6,7 @@ import { ChangesSidebar, SourceEditor } from "./WorkingChanges";
 import { FileSnapshotViewer, ProjectFilesSidebar } from "./ProjectFiles";
 import { CopyButton } from "./CopyButton";
 import { request } from "./api";
+import { BranchOverview } from "./BranchOverview";
 import { HistoryGraph } from "./HistoryGraph";
 import { Details, type DetailState } from "./Details";
 import { usePaneLayout } from "./usePaneLayout";
@@ -36,6 +37,9 @@ export default function App() {
     repo.project,
     sidebarMode === "files",
     view === "source" && sourceTarget === "file",
+  );
+  const [historyMode, setHistoryMode] = useState<"overview" | "commits">(
+    "overview",
   );
   const [selection, setSelection] = useState<Selection>(null);
   const selectionOwner = useRef<string | null>(null);
@@ -199,10 +203,12 @@ export default function App() {
     return map;
   }, [s?.files]);
   const selectHistoryFilter = (ref: string) => {
+    setHistoryMode("commits");
     clearLocate();
     repo.filter(ref);
   };
   const viewPathHistory = (path: string) => {
+    setHistoryMode("commits");
     clearLocate();
     setSelection(null);
     switchView("history");
@@ -214,6 +220,7 @@ export default function App() {
     repo.filterPath?.(null);
   };
   const locateHead = () => {
+    setHistoryMode("commits");
     switchView("history");
     setSelection(null);
     clearLocate();
@@ -396,7 +403,8 @@ export default function App() {
             height={88}
             alt=""
           />
-          <h1>Oil Git</h1>
+          <h1>{t("提交之间 Between Commits")}</h1>
+          <p className="welcome-origin">{t("基于 Oil Git 的独立修改版")}</p>
           <p>
             {(repo.gitStatus.error && (
               <ErrorMessage error={repo.gitStatus.error} />
@@ -608,7 +616,10 @@ export default function App() {
                   aria-selected={view === "source"}
                   aria-controls="source-view"
                   id="source-tab"
-                  onClick={() => switchView("source")}
+                  onClick={() => {
+                    setSidebarMode("files");
+                    switchView("source");
+                  }}
                   onKeyDown={(e) => {
                     if (e.key === "ArrowRight") {
                       switchView("history");
@@ -638,6 +649,29 @@ export default function App() {
               </div>
               <span className="toolbar-spacer" />
               {view === "history" && (
+                <div
+                  className="history-mode-switch"
+                  role="group"
+                  aria-label={t("分支显示方式")}
+                >
+                  <button
+                    aria-pressed={historyMode === "overview"}
+                    onClick={() => {
+                      setHistoryMode("overview");
+                      setSelection(null);
+                    }}
+                  >
+                    {t("分支全景")}
+                  </button>
+                  <button
+                    aria-pressed={historyMode === "commits"}
+                    onClick={() => setHistoryMode("commits")}
+                  >
+                    {t("提交图")}
+                  </button>
+                </div>
+              )}
+              {view === "history" && historyMode === "commits" && (
                 <Dropdown
                   value={repo.reference}
                   options={filters}
@@ -724,143 +758,169 @@ export default function App() {
             >
               <div className="workspace" data-expanded={detailOpen}>
                 <section className="history-panel" aria-label={t("仓库历史")}>
-                  {activePathFilter && (
-                    <div
-                      className="history-path-bar"
-                      role="region"
-                      aria-label={t("当前路径历史筛选")}
-                    >
-                      <span className="history-path-pill">
-                        <Icon name="history" size={14} />
-                        <span className="history-path-label">
-                          {t("历史路径")}
-                        </span>
-                        <code title={activePathFilter}>{activePathFilter}</code>
-                        <CopyButton
-                          text={activePathFilter}
-                          label={t("复制路径")}
-                        />
-                        <button
-                          type="button"
-                          className="icon-button history-path-clear"
-                          aria-label={t("清除路径筛选")}
-                          title={t("返回完整仓库历史")}
-                          onClick={clearPathHistory}
-                        >
-                          <Icon name="close" size={13} />
-                        </button>
-                      </span>
-                    </div>
-                  )}
-                  <div className="detail-pending">
-                    <ReadStatus
-                      busy={
-                        !!effectiveSelection &&
-                        detailState.owner === detailOwner &&
-                        detailState.loading &&
-                        !detailOpen
-                      }
-                      requestKey={detailOwner}
-                      label={
-                        selectedSubject
-                          ? t("正在读取：{subject}", {
-                              subject: selectedSubject,
-                            })
-                          : t("正在读取提交…")
-                      }
+                  <div
+                    className={
+                      "history-mode-content " +
+                      (historyMode === "overview" ? "active" : "")
+                    }
+                    inert={historyMode !== "overview"}
+                  >
+                    <BranchOverview
+                      project={repo.project}
+                      active={view === "history" && historyMode === "overview"}
+                      onSelect={(hash) => pick({ kind: "commit", hash })}
+                      onHistory={() => setHistoryMode("commits")}
                     />
                   </div>
-                  {repo.history.error && (
-                    <div className="history-error" role="status">
-                      <ErrorMessage error={repo.history.error} />{" "}
-                      {t("当前保留上次加载的历史。")}
-                      <button onClick={repo.retryHistory}>{t("重试")}</button>
-                    </div>
-                  )}
-                  <ReadStatus
-                    busy={repo.history.loading}
-                    requestKey={`${repo.project.repoId}\0${repo.history.requestId}`}
-                    label={t("正在读取提交历史…")}
-                  />
-                  {repo.history.commits.length ? (
-                    <HistoryGraph
-                      active={
-                        view === "history" && !(panes.compact && detailOpen)
-                      }
-                      commits={repo.history.commits}
-                      snapshot={graphSnapshot!}
-                      selected={
-                        effectiveSelection?.kind === "commit"
-                          ? effectiveSelection.hash
-                          : null
-                      }
-                      onSelect={(hash) => pick({ kind: "commit", hash })}
-                      locate={locate}
-                      resetKey={
-                        repo.project.repoId +
-                        "\0" +
-                        repo.history.reference +
-                        "\0" +
-                        (repo.history.path ?? "")
-                      }
-                    />
-                  ) : !repo.history.loading && !repo.history.error ? (
-                    <div className="history-empty">
-                      <Icon name="branch" size={28} />
-                      <p>
-                        {activePathFilter
-                          ? t("此路径在当前筛选范围内没有提交。")
-                          : s!.head
-                            ? t("当前筛选没有提交。")
-                            : t("还没有提交。")}
-                      </p>
-                      {activePathFilter ? (
-                        <button type="button" onClick={clearPathHistory}>
-                          {t("返回完整仓库历史")}
-                        </button>
-                      ) : (
-                        !s!.head && (
-                          <span>
-                            {t("在编辑器或终端中提交后，这里会自动更新。")}
+                  <div
+                    className={
+                      "history-mode-content " +
+                      (historyMode === "commits" ? "active" : "")
+                    }
+                    inert={historyMode !== "commits"}
+                  >
+                    {activePathFilter && (
+                      <div
+                        className="history-path-bar"
+                        role="region"
+                        aria-label={t("当前路径历史筛选")}
+                      >
+                        <span className="history-path-pill">
+                          <Icon name="history" size={14} />
+                          <span className="history-path-label">
+                            {t("历史路径")}
                           </span>
-                        )
+                          <code title={activePathFilter}>
+                            {activePathFilter}
+                          </code>
+                          <CopyButton
+                            text={activePathFilter}
+                            label={t("复制路径")}
+                          />
+                          <button
+                            type="button"
+                            className="icon-button history-path-clear"
+                            aria-label={t("清除路径筛选")}
+                            title={t("返回完整仓库历史")}
+                            onClick={clearPathHistory}
+                          >
+                            <Icon name="close" size={13} />
+                          </button>
+                        </span>
+                      </div>
+                    )}
+                    <div className="detail-pending">
+                      <ReadStatus
+                        busy={
+                          !!effectiveSelection &&
+                          detailState.owner === detailOwner &&
+                          detailState.loading &&
+                          !detailOpen
+                        }
+                        requestKey={detailOwner}
+                        label={
+                          selectedSubject
+                            ? t("正在读取：{subject}", {
+                                subject: selectedSubject,
+                              })
+                            : t("正在读取提交…")
+                        }
+                      />
+                    </div>
+                    {repo.history.error && (
+                      <div className="history-error" role="status">
+                        <ErrorMessage error={repo.history.error} />{" "}
+                        {t("当前保留上次加载的历史。")}
+                        <button onClick={repo.retryHistory}>{t("重试")}</button>
+                      </div>
+                    )}
+                    <ReadStatus
+                      busy={repo.history.loading}
+                      requestKey={`${repo.project.repoId}\0${repo.history.requestId}`}
+                      label={t("正在读取提交历史…")}
+                    />
+                    {repo.history.commits.length ? (
+                      <HistoryGraph
+                        active={
+                          view === "history" &&
+                          historyMode === "commits" &&
+                          !(panes.compact && detailOpen)
+                        }
+                        commits={repo.history.commits}
+                        snapshot={graphSnapshot!}
+                        selected={
+                          effectiveSelection?.kind === "commit"
+                            ? effectiveSelection.hash
+                            : null
+                        }
+                        onSelect={(hash) => pick({ kind: "commit", hash })}
+                        locate={locate}
+                        resetKey={
+                          repo.project.repoId +
+                          "\0" +
+                          repo.history.reference +
+                          "\0" +
+                          (repo.history.path ?? "")
+                        }
+                      />
+                    ) : !repo.history.loading && !repo.history.error ? (
+                      <div className="history-empty">
+                        <Icon name="branch" size={28} />
+                        <p>
+                          {activePathFilter
+                            ? t("此路径在当前筛选范围内没有提交。")
+                            : s!.head
+                              ? t("当前筛选没有提交。")
+                              : t("还没有提交。")}
+                        </p>
+                        {activePathFilter ? (
+                          <button type="button" onClick={clearPathHistory}>
+                            {t("返回完整仓库历史")}
+                          </button>
+                        ) : (
+                          !s!.head && (
+                            <span>
+                              {t("在编辑器或终端中提交后，这里会自动更新。")}
+                            </span>
+                          )
+                        )}
+                      </div>
+                    ) : (
+                      <div className="history-empty" />
+                    )}
+                    <div className="history-bottom">
+                      <span>
+                        {repo.history.commits.length > 0 &&
+                          (repo.history.hasMore || repo.history.loading) &&
+                          t("已加载 {count} 个提交", {
+                            count: repo.history.commits.length,
+                          })}
+                      </span>
+                      {repo.history.hasMore && (
+                        <button
+                          onClick={repo.more}
+                          aria-label={t("加载更多提交")}
+                          title={t("加载更多提交")}
+                          disabled={
+                            repo.history.loading ||
+                            !!repo.history.error ||
+                            repo.history.reference !== repo.reference ||
+                            (repo.history.path ?? null) !== activePathFilter
+                          }
+                        >
+                          <Icon name="chevron" />
+                        </button>
+                      )}
+                      {s!.stashes.length > 0 && (
+                        <button onClick={() => pick({ kind: "stashes" })}>
+                          <Icon name="stack" size={14} />
+                          {t("临时保存")}
+                          <span className="count-bubble">
+                            {s!.stashes.length}
+                          </span>
+                        </button>
                       )}
                     </div>
-                  ) : (
-                    <div className="history-empty" />
-                  )}
-                  <div className="history-bottom">
-                    <span>
-                      {repo.history.commits.length > 0 &&
-                        (repo.history.hasMore || repo.history.loading) &&
-                        t("已加载 {count} 个提交", {
-                          count: repo.history.commits.length,
-                        })}
-                    </span>
-                    {repo.history.hasMore && (
-                      <button
-                        onClick={repo.more}
-                        aria-label={t("加载更多提交")}
-                        title={t("加载更多提交")}
-                        disabled={
-                          repo.history.loading ||
-                          !!repo.history.error ||
-                          repo.history.reference !== repo.reference ||
-                          (repo.history.path ?? null) !== activePathFilter
-                        }
-                      >
-                        <Icon name="chevron" />
-                      </button>
-                    )}
-                    {s!.stashes.length > 0 && (
-                      <button onClick={() => pick({ kind: "stashes" })}>
-                        <Icon name="stack" size={14} />
-                        {t("临时保存")}
-                        <span className="count-bubble">
-                          {s!.stashes.length}
-                        </span>
-                      </button>
-                    )}
                   </div>
                 </section>
                 <div

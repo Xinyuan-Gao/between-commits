@@ -1,5 +1,5 @@
 {
-  "name": "oil-git",
+  "name": "between-commits",
   "version": "0.1.0",
   "private": true,
   "type": "module",
@@ -13,8 +13,8 @@
     "prebuild": "node scripts/prepare-assets.mjs",
     "predev": "node scripts/prepare-assets.mjs",
     "pretest": "node scripts/prepare-assets.mjs",
-    "format": "prettier --write src scripts package.json tsconfig.json README*.md CONTRIBUTING.md AGENTS.md THIRD-PARTY-NOTICES.md docs .github skills/oil-git index.html \"src-tauri/tauri*.conf.json\"",
-    "format:check": "prettier --check src scripts package.json tsconfig.json README*.md CONTRIBUTING.md AGENTS.md THIRD-PARTY-NOTICES.md docs .github skills/oil-git index.html \"src-tauri/tauri*.conf.json\""
+    "format": "prettier --write src scripts package.json tsconfig.json README*.md CONTRIBUTING.md AGENTS.md THIRD-PARTY-NOTICES.md docs .github skills/between-commits index.html \"src-tauri/tauri*.conf.json\"",
+    "format:check": "prettier --check src scripts package.json tsconfig.json README*.md CONTRIBUTING.md AGENTS.md THIRD-PARTY-NOTICES.md docs .github skills/between-commits index.html \"src-tauri/tauri*.conf.json\""
   },
   "dependencies": {
     "@tauri-apps/api": "^2.0.0",
@@ -36,9 +36,5 @@
     "vite": "^6.1.0",
     "vitest": "^3.0.0"
   },
-  "license": "MIT",
-  "repository": {
-    "type": "git",
-    "url": "https://github.com/oil-oil/oil-git.git"
-  }
+  "license": "MIT"
 }

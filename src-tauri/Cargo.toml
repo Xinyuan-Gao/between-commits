@@ -1,13 +1,12 @@
 [package]
-name = "oil-git"
+name = "between-commits"
 version = "0.1.0"
 edition = "2021"
 description = "A read-only Git desktop viewer"
 license = "MIT"
-repository = "https://github.com/oil-oil/oil-git"
 
 [lib]
-name = "oil_git_lib"
+name = "between_commits_lib"
 crate-type = ["staticlib", "cdylib", "rlib"]
 
 [build-dependencies]

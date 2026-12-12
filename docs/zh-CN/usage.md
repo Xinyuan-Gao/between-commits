@@ -4,7 +4,7 @@
 
 ## 安装与打开
 
-macOS 打开 DMG，将 Oil Git 拖入 Applications；Windows 运行 setup.exe。安装包功能范围以对应发布标签和说明为准。电脑需要已有 Git，应用会检测 PATH 和常见安装位置；运行安装后的应用不需要 Node、Rust 或 Python。Windows 缺少 WebView2 时，安装程序可下载微软运行组件。
+macOS 打开 DMG，将 Between Commits 拖入 Applications；Windows 运行 setup.exe。安装包功能范围以对应发布标签和说明为准。电脑需要已有 Git，应用会检测 PATH 和常见安装位置；运行安装后的应用不需要 Node、Rust 或 Python。Windows 缺少 WebView2 时，安装程序可下载微软运行组件。
 
 点击项目按钮或使用 `⌘ O` / `Ctrl O` 选择仓库。选择子目录也能识别所属仓库。最近项目保存在本机，重启时恢复上次项目；移除最近记录不会删除文件或关闭当前项目。
 
@@ -36,15 +36,15 @@ macOS 首次访问桌面等受保护目录时可能询问权限。处理系统�
 
 ## CLI 与 AI Agent
 
-macOS 可直接使用随包 `bin/oil-git` 或放入 PATH；应用安装在其他位置时，用 `OIL_GIT_APP` 指定完整 `.app` 路径。Windows 使用安装目录的 `oil-git.exe`，或 `bin/oil-git.ps1`。启动器参数相同，带空格的路径需要引号。
+macOS 可直接使用随包 `bin/between-commits` 或放入 PATH；应用安装在其他位置时，用 `BETWEEN_COMMITS_APP` 指定完整 `.app` 路径。Windows 使用安装目录的 `between-commits.exe`，或 `bin/between-commits.ps1`。启动器参数相同，带空格的路径需要引号。
 
 ```sh
-oil-git open "/项目路径" --view changes
-oil-git open "/项目路径" --view history
-oil-git inspect "/项目路径" --json
-oil-git inspect "/项目路径" --json --lang zh-CN
-oil-git skill
-oil-git skill --path
+between-commits open "/项目路径" --view changes
+between-commits open "/项目路径" --view history
+between-commits inspect "/项目路径" --json
+between-commits inspect "/项目路径" --json --lang zh-CN
+between-commits skill
+between-commits skill --path
 ```
 
 `open` 发送桌面打开请求，复用既有窗口。`inspect` 不打开窗口，读取真实快照，但不返回完整代码差异。成功返回 `status=ready` 和 `data`；失败返回 `status=error`、稳定的 `kind` 与 `messageKey`、本地化 `message` 和原始 `diagnostic`，以非零状态退出。`--lang en` 或 `--lang zh-CN` 选择 CLI 与 Skill 语言，不改变仓库数据或界面语言偏好。
@@ -54,10 +54,10 @@ oil-git skill --path
 Windows 可按下面方式使用脚本，无需修改系统执行策略：
 
 ```powershell
-powershell.exe -NoProfile -ExecutionPolicy Bypass -File "C:\安装目录\bin\oil-git.ps1" inspect "C:\项目路径" --json
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File "C:\安装目录\bin\between-commits.ps1" inspect "C:\项目路径" --json
 ```
 
-启动器与 Skill 在 macOS 位于 `Contents/Resources`，Windows 位于安装目录。可将完整 `skills/oil-git` 目录交给 Agent 宿主按其规则安装。安装应用不会修改其他应用的 Skill 设置。
+启动器与 Skill 在 macOS 位于 `Contents/Resources`，Windows 位于安装目录。可将完整 `skills/between-commits` 目录交给 Agent 宿主按其规则安装。安装应用不会修改其他应用的 Skill 设置。
 
 ## 只读范围
 

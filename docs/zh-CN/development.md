@@ -47,7 +47,7 @@ npm run package -- --target x86_64-pc-windows-msvc --bundles nsis
 
 ## CI
 
-[Desktop CI](https://github.com/oil-oil/oil-git/actions/workflows/build.yml) 在 push、PR 与手动运行时执行：
+[Desktop CI](../../.github/workflows/build.yml) 在 push、PR 与手动运行时执行：
 
 | 阶段          | 范围                                                                                                                             |
 | ------------- | -------------------------------------------------------------------------------------------------------------------------------- |

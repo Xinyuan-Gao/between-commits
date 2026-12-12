@@ -333,3 +333,13 @@
     transition: none;
   }
 }
+
+.project-tree-tools {
+  display: flex;
+  gap: 6px;
+  padding: 4px 10px 8px;
+  flex-wrap: wrap;
+}
+.project-tree-tools button {
+  font-size: 11px;
+}

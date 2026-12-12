@@ -108,12 +108,17 @@ beforeEach(() => {
     filter: vi.fn(),
     more: vi.fn(),
   };
-  vi.mocked(request).mockImplementation(
-    ((command: string, args?: Record<string, unknown>) =>
-      new Promise<unknown>((resolve) =>
-        pending.push({ args: args ?? {}, resolve }),
-      )) as typeof request,
-  );
+  vi.mocked(request).mockImplementation(((
+    command: string,
+    args?: Record<string, unknown>,
+  ) =>
+    command === "get_branch_overview"
+      ? new Promise(() => {})
+      : command === "get_project_files"
+        ? Promise.resolve({ files: [], truncated: false })
+        : new Promise<unknown>((resolve) =>
+            pending.push({ args: args ?? {}, resolve }),
+          )) as typeof request);
 });
 afterEach(() => {
   cleanup();
@@ -137,7 +142,7 @@ describe("常驻侧栏与右侧视图", () => {
       ...project,
       snapshot: { ...project.snapshot, operation: "变基" },
     };
-    localStorage.setItem("oil-git.language", "zh-CN");
+    localStorage.setItem("between-commits.language", "zh-CN");
     render(
       <LanguageProvider>
         <App />
@@ -161,7 +166,7 @@ describe("常驻侧栏与右侧视图", () => {
     expect(translatedGraph).toBe(graph);
     expect(translatedGraph.scrollTop).toBe(170);
     expect(screen.getByText(/Rebase/)).toBeTruthy();
-    expect(localStorage.getItem("oil-git.language")).toBe("en");
+    expect(localStorage.getItem("between-commits.language")).toBe("en");
     expect(document.documentElement.lang).toBe("en");
   });
 
@@ -230,6 +235,7 @@ describe("常驻侧栏与右侧视图", () => {
 
   it("选择文件切到源码，切回分支保留侧栏和历史滚动位置", async () => {
     const view = render(<App />);
+    fireEvent.click(screen.getByRole("button", { name: "提交图" }));
     const sidebar = screen.getByLabelText("源代码管理文件列表");
     const graph = screen.getByLabelText(
       "提交历史，使用上下方向键选择，回车查看详情",

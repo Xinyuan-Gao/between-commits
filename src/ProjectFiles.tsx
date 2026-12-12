@@ -361,6 +361,30 @@ export function ProjectFilesSidebar({
         if (menu) setMenu(null);
       }}
     >
+      <p className="changes-filter-note">
+        {t("包含已跟踪和未忽略的新文件；不展示 .git 和被忽略的新文件。")}
+      </p>
+      {files.length > 0 && (
+        <div className="project-tree-tools">
+          <button
+            onClick={() => {
+              const folders: string[] = [];
+              const visit = (entries: ProjectTreeEntry[]) => {
+                for (const entry of entries)
+                  if (entry.kind === "directory") {
+                    folders.push(entry.directory.path);
+                    visit(entry.directory.entries);
+                  }
+              };
+              visit(fullTree);
+              setExpanded(folders);
+            }}
+          >
+            {t("展开全部目录")}
+          </button>
+          <button onClick={() => setExpanded([])}>{t("折叠全部目录")}</button>
+        </div>
+      )}
       {(files.length > 0 || filtering) && (
         <div className="changes-filter">
           <Icon name="filter" size={13} />

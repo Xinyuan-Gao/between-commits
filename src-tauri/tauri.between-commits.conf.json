@@ -1,0 +1,30 @@
+{
+  "productName": "Between Commits",
+  "mainBinaryName": "between-commits",
+  "identifier": "local.betweencommits.desktop",
+  "build": {
+    "beforeBuildCommand": "VITE_BETWEEN_COMMITS_ISOLATED=1 npm run build"
+  },
+  "app": {
+    "windows": [
+      {
+        "label": "main",
+        "title": "提交之间 Between Commits",
+        "width": 1440,
+        "height": 900,
+        "minWidth": 850,
+        "minHeight": 600,
+        "titleBarStyle": "Overlay",
+        "hiddenTitle": true,
+        "trafficLightPosition": {
+          "x": 18,
+          "y": 20
+        },
+        "acceptFirstMouse": true
+      }
+    ]
+  },
+  "bundle": {
+    "targets": ["app"]
+  }
+}

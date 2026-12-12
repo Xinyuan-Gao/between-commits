@@ -62,7 +62,9 @@ let mounted = false;
 let mountPoint;
 try {
   assert.ok(["darwin", "win32"].includes(process.platform));
-  temporary = fs.mkdtempSync(path.join(os.tmpdir(), "oil-git-installed-"));
+  temporary = fs.mkdtempSync(
+    path.join(os.tmpdir(), "between-commits-installed-"),
+  );
   const candidates = filesUnder(path.resolve(values["artifact-dir"])).filter(
     (file) =>
       process.platform === "darwin"
@@ -92,11 +94,11 @@ try {
       mountPoint,
     ]);
     mounted = true;
-    const app = path.join(temporary, "安装 with space", "Oil Git.app");
-    run("ditto", [path.join(mountPoint, "Oil Git.app"), app]);
+    const app = path.join(temporary, "安装 with space", "Between Commits.app");
+    run("ditto", [path.join(mountPoint, "Between Commits.app"), app]);
     run("hdiutil", ["detach", mountPoint]);
     mounted = false;
-    executable = path.join(app, "Contents", "MacOS", "oil-git");
+    executable = path.join(app, "Contents", "MacOS", "between-commits");
     resources = path.join(app, "Contents", "Resources");
     check("Universal application contains arm64 and x86_64", () => {
       const architectures = run("lipo", ["-archs", executable]).split(/\s+/);
@@ -115,7 +117,7 @@ try {
       timeout: 300_000,
       windowsVerbatimArguments: true,
     });
-    executable = path.join(resources, "oil-git.exe");
+    executable = path.join(resources, "between-commits.exe");
   }
   check("Installed executable exists", () =>
     assert.ok(fs.existsSync(executable)),
@@ -124,26 +126,33 @@ try {
   const launcher =
     process.platform === "darwin"
       ? (args) =>
-          run("/bin/sh", [path.join(resources, "bin", "oil-git"), ...args])
+          run("/bin/sh", [
+            path.join(resources, "bin", "between-commits"),
+            ...args,
+          ])
       : (args) =>
           run("powershell.exe", [
             "-NoProfile",
             "-ExecutionPolicy",
             "Bypass",
             "-File",
-            path.join(resources, "bin", "oil-git.ps1"),
+            path.join(resources, "bin", "between-commits.ps1"),
             ...args,
           ]);
   check("Version and help entry points", () => {
     report.version = cli(["--version"]);
-    assert.match(report.version, /^oil-git \d+\.\d+\.\d+/);
+    assert.match(report.version, /^between-commits \d+\.\d+\.\d+/);
     assert.match(cli(["--help"]), /inspect/);
     assert.equal(launcher(["--version"]), report.version);
   });
   check("English and Chinese CLI and bundled Skills", () => {
     for (const [locale, file, helpPattern] of [
-      ["en", "SKILL.md", /^Oil Git read-only Git viewer\n\nUsage:/],
-      ["zh-CN", "SKILL.zh-CN.md", /^Oil Git 只读 Git 查看工具\n\n用法：/],
+      ["en", "SKILL.md", /^Between Commits read-only Git viewer\n\nUsage:/],
+      [
+        "zh-CN",
+        "SKILL.zh-CN.md",
+        /^Between Commits 只读 Git 查看工具\n\n用法：/,
+      ],
     ]) {
       assert.match(
         normalizeLineEndings(cli(["--help", "--lang", locale])),
@@ -156,7 +165,9 @@ try {
       const skillPath = cli(["skill", "--path", "--lang", locale]);
       assert.equal(
         fs.realpathSync(skillPath),
-        fs.realpathSync(path.join(resources, "skills", "oil-git", file)),
+        fs.realpathSync(
+          path.join(resources, "skills", "between-commits", file),
+        ),
       );
       const content = normalizeLineEndings(
         fs.readFileSync(skillPath, "utf8"),

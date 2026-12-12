@@ -42,6 +42,54 @@ fn is_git_metadata_path(path: &str) -> bool {
         })
 }
 
+// Resolve each component relative to an already opened directory. On Unix this
+// prevents symlink replacement between validation and open, and O_NONBLOCK
+// prevents special files such as FIFOs from hanging a preview request.
+#[cfg(unix)]
+fn open_project_file(repo: &Path, path: &str) -> Result<fs::File> {
+    use std::ffi::CString;
+    use std::os::fd::{AsRawFd, FromRawFd};
+    use std::os::unix::fs::OpenOptionsExt;
+    let mut directory = fs::OpenOptions::new()
+        .read(true)
+        .custom_flags(libc::O_NOFOLLOW | libc::O_DIRECTORY)
+        .open(repo)?;
+    let parts: Vec<_> = Path::new(path)
+        .components()
+        .filter_map(|part| {
+            if let std::path::Component::Normal(name) = part {
+                Some(name)
+            } else {
+                None
+            }
+        })
+        .collect();
+    for (index, name) in parts.iter().enumerate() {
+        use std::os::unix::ffi::OsStrExt;
+        let name =
+            CString::new(name.as_bytes()).map_err(|_| Error::new("invalid", "文件路径无效。"))?;
+        let flags = libc::O_RDONLY
+            | libc::O_CLOEXEC
+            | libc::O_NOFOLLOW
+            | libc::O_NONBLOCK
+            | if index + 1 < parts.len() {
+                libc::O_DIRECTORY
+            } else {
+                0
+            };
+        let fd = unsafe { libc::openat(directory.as_raw_fd(), name.as_ptr(), flags) };
+        if fd < 0 {
+            return Err(std::io::Error::last_os_error().into());
+        }
+        directory = unsafe { fs::File::from_raw_fd(fd) };
+    }
+    Ok(directory)
+}
+#[cfg(not(unix))]
+fn open_project_file(repo: &Path, path: &str) -> Result<fs::File> {
+    Ok(fs::File::open(safe_file(repo, path)?)?)
+}
+
 fn decode_text_bytes(bytes: &[u8], truncated: bool) -> Option<(String, Option<&'static str>)> {
     if bytes.starts_with(&[0xff, 0xfe]) || bytes.starts_with(&[0xfe, 0xff]) {
         let le = bytes[0] == 0xff;
@@ -130,7 +178,7 @@ impl Git {
         let mut files: Vec<String> = raw
             .split(|byte| *byte == 0)
             .filter(|entry| !entry.is_empty())
-            .map(|entry| String::from_utf8_lossy(entry).replace('\\', "/"))
+            .filter_map(|entry| std::str::from_utf8(entry).ok().map(str::to_owned))
             .filter(|path| !is_git_metadata_path(path) && validate_relative(path).is_ok())
             .collect();
         files.sort();
@@ -147,13 +195,13 @@ impl Git {
         if is_git_metadata_path(path) {
             return Err(Error::new("invalid", "文件路径无效。"));
         }
-        let target = safe_file(repo, path)?;
-        let mut file = match fs::File::open(&target) {
+        safe_file(repo, path)?;
+        let mut file = match open_project_file(repo, path) {
             Ok(file) => file,
-            Err(error) if error.kind() == std::io::ErrorKind::NotFound => {
+            Err(error) if error.kind == "io" && !repo.join(path).exists() => {
                 return Err(Error::new("missing", "文件不存在或已被删除。"));
             }
-            Err(error) => return Err(error.into()),
+            Err(error) => return Err(error),
         };
         let metadata = file.metadata()?;
         if !metadata.is_file() {

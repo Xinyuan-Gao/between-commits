@@ -353,7 +353,11 @@ export function useRepository() {
         setRecents(recent);
       if (!current.current && !hasOpenIntent.current) {
         if (launch) void openPath(launch.path, launch.view);
-        else if (recent[0]) void openPath(recent[0].path);
+        else if (
+          import.meta.env.VITE_BETWEEN_COMMITS_ISOLATED !== "1" &&
+          recent[0]
+        )
+          void openPath(recent[0].path);
       }
     } catch (e) {
       setGitStatus({ loading: false, error: errorOf(e) });

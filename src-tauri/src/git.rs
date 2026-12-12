@@ -4,6 +4,8 @@ mod file_preview;
 pub use file_preview::FilePreview;
 mod attribution;
 pub use attribution::{LineOrigin, LineOriginRequest};
+mod branch_overview;
+pub use branch_overview::BranchOverview;
 mod project_files;
 pub use project_files::{FileContent, ProjectFileList};
 use std::{

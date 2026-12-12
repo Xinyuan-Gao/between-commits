@@ -11,6 +11,7 @@ export function HistoryGraph({
   onSelect,
   locate,
   resetKey,
+  locateHash,
   active = true,
 }: {
   commits: Commit[];
@@ -19,6 +20,7 @@ export function HistoryGraph({
   onSelect: (hash: string) => void;
   locate: number;
   resetKey: string;
+  locateHash?: string;
   active?: boolean;
 }) {
   const { t } = useI18n();
@@ -65,7 +67,9 @@ export function HistoryGraph({
   }, [active]);
   useEffect(() => {
     if (!locate) return;
-    const i = commits.findIndex((c) => c.hash === snapshot.head);
+    const i = commits.findIndex(
+      (c) => c.hash === (locateHash ?? snapshot.head),
+    );
     if (i >= 0) {
       const top = Math.max(0, i * ROW_HEIGHT - 100);
       rememberedTop.current = top;

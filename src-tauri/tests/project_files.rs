@@ -1,5 +1,5 @@
 use base64::{engine::general_purpose::STANDARD, Engine};
-use oil_git_lib::git::{Git, LineOriginRequest, DIFF_LIMIT};
+use between_commits_lib::git::{Git, LineOriginRequest, DIFF_LIMIT};
 use std::{fs, path::PathBuf};
 use tempfile::TempDir;
 
@@ -54,7 +54,7 @@ fn png() -> Vec<u8> {
 fn project_files_discovers_tracked_and_untracked_and_excludes_ignored_and_git_dir() {
     let repo = Repo::new();
     repo.write(".gitignore", b"ignored.log\nbuild/\n");
-    repo.write("README.md", b"# Oil Git\n");
+    repo.write("README.md", b"# Between Commits\n");
     repo.write("src/app.ts", b"export const v = 1;\n");
     repo.write("src/中文 文件.txt", b"hello\n");
     repo.commit("initial");
@@ -476,4 +476,48 @@ fn special_filenames_with_leading_dash_and_glob_chars_work_across_all_read_apis(
         assert_eq!(origin.hash.as_deref(), Some(c1.as_str()));
         assert_eq!(origin.author, "Alice");
     }
+}
+
+#[cfg(unix)]
+#[test]
+fn project_files_preserve_backslashes_and_special_files_never_block_preview() {
+    use std::{ffi::CString, os::unix::fs::symlink};
+    let repo = Repo::new();
+    repo.write("literal\\name.txt", b"literal path\n");
+    repo.commit("literal filename");
+    assert!(repo
+        .git
+        .project_files(&repo.path)
+        .unwrap()
+        .files
+        .contains(&"literal\\name.txt".into()));
+    assert_eq!(
+        repo.git
+            .file_content(&repo.path, "literal\\name.txt")
+            .unwrap()
+            .text
+            .as_deref(),
+        Some("literal path\n")
+    );
+    let fifo = CString::new(repo.path.join("pipe").to_str().unwrap()).unwrap();
+    assert_eq!(unsafe { libc::mkfifo(fifo.as_ptr(), 0o600) }, 0);
+    assert_eq!(
+        repo.git
+            .file_content(&repo.path, "pipe")
+            .err()
+            .unwrap()
+            .kind,
+        "invalid"
+    );
+    let outside = TempDir::new().unwrap();
+    fs::write(outside.path().join("secret"), "not visible").unwrap();
+    symlink(outside.path(), repo.path.join("linked-directory")).unwrap();
+    assert_eq!(
+        repo.git
+            .file_content(&repo.path, "linked-directory/secret")
+            .err()
+            .unwrap()
+            .kind,
+        "symlink"
+    );
 }

@@ -69,7 +69,7 @@ it("键盘调整两处分界，窗口缩窄再放大恢复原偏好", () => {
   act(() => resize());
   expect(shell.style.getPropertyValue("--sidebar-width")).toBe("460px");
   expect(shell.style.getPropertyValue("--detail-width")).toBe("440px");
-  expect(localStorage.getItem("oil-git.sidebar-width")).toBe("460");
+  expect(localStorage.getItem("between-commits.sidebar-width")).toBe("460");
 });
 it("连续拖拽可结束，取消与失焦不保存临时宽度", () => {
   render(<Harness />);
@@ -79,12 +79,12 @@ it("连续拖拽可结束，取消与失焦不保存临时宽度", () => {
   fireEvent.pointerMove(handle, { clientX: 350 });
   fireEvent.pointerUp(handle);
   expect(shell.style.getPropertyValue("--sidebar-width")).toBe("350px");
-  expect(localStorage.getItem("oil-git.sidebar-width")).toBe("350");
+  expect(localStorage.getItem("between-commits.sidebar-width")).toBe("350");
   fireEvent.pointerDown(handle, { button: 0, clientX: 350 });
   fireEvent.pointerMove(handle, { clientX: 430 });
   fireEvent.pointerCancel(handle);
   expect(shell.style.getPropertyValue("--sidebar-width")).toBe("350px");
-  expect(localStorage.getItem("oil-git.sidebar-width")).toBe("350");
+  expect(localStorage.getItem("between-commits.sidebar-width")).toBe("350");
   fireEvent.pointerDown(handle, { button: 0, clientX: 350 });
   fireEvent.pointerMove(handle, { clientX: 280 });
   fireEvent.blur(window);

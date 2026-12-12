@@ -121,6 +121,29 @@ afterEach(() => {
   vi.useRealTimers();
 });
 describe("真实组件的请求顺序", () => {
+  it("隔离交付构建不自动重开最近项目", async () => {
+    vi.stubEnv("VITE_BETWEEN_COMMITS_ISOLATED", "1");
+    try {
+      vi.mocked(request).mockImplementation(((command: string) => {
+        if (command === "check_git") return Promise.resolve("git version test");
+        if (command === "take_launch_request") return Promise.resolve(null);
+        if (command === "recent_repositories")
+          return Promise.resolve([{ path: "/fixture/recent", name: "recent" }]);
+        return new Promise(() => {});
+      }) as typeof request);
+      const { result } = renderHook(() => useRepository());
+      await waitFor(() => expect(result.current.recents).toHaveLength(1));
+      expect(result.current.project).toBeNull();
+      expect(
+        vi
+          .mocked(request)
+          .mock.calls.some(([command]) => command === "open_repository"),
+      ).toBe(false);
+    } finally {
+      vi.unstubAllEnvs();
+    }
+  });
+
   it("移除后较早的打开响应不能恢复记录，主动重开可以加入", async () => {
     let stored = [{ path: "/slow", name: "slow" }];
     let completeOpen!: (value: Project) => void;

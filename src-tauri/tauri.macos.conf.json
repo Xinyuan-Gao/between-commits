@@ -3,14 +3,17 @@
     "windows": [
       {
         "label": "main",
-        "title": "Oil Git",
+        "title": "提交之间 Between Commits",
         "width": 1280,
         "height": 820,
         "minWidth": 720,
         "minHeight": 540,
         "titleBarStyle": "Overlay",
         "hiddenTitle": true,
-        "trafficLightPosition": { "x": 18, "y": 20 },
+        "trafficLightPosition": {
+          "x": 18,
+          "y": 20
+        },
         "acceptFirstMouse": true
       }
     ]

@@ -1971,3 +1971,23 @@ html {
 .diff-scroll::-webkit-scrollbar-corner {
   background: var(--editor);
 }
+
+.history-mode-content {
+  display: none;
+  flex: 1;
+  min-height: 0;
+  flex-direction: column;
+  overflow: hidden;
+}
+.history-mode-content.active {
+  display: flex;
+}
+.history-mode-switch {
+  display: flex;
+  gap: 3px;
+  margin-right: 8px;
+}
+.history-mode-switch button[aria-pressed="true"] {
+  background: var(--selection);
+  color: var(--accent);
+}

@@ -1,4 +1,4 @@
-use oil_git_lib::git::Git;
+use between_commits_lib::git::Git;
 use std::{
     fs,
     io::Write,
@@ -43,7 +43,7 @@ impl Fixture {
         self.cmd(&["commit", "-m", message]);
         self.cmd(&["rev-parse", "HEAD"])
     }
-    fn page(&self) -> oil_git_lib::git::HistoryPage {
+    fn page(&self) -> between_commits_lib::git::HistoryPage {
         let s = self.git.snapshot(&self.repo).unwrap();
         self.git
             .history(&self.repo, "all", 0, &s.history_revision)
@@ -85,7 +85,7 @@ fn tree_bytes(root: &Path) -> Vec<(PathBuf, Vec<u8>)> {
     files
 }
 fn file_rows(
-    files: &[oil_git_lib::git::FileState],
+    files: &[between_commits_lib::git::FileState],
 ) -> Vec<(String, Option<String>, String, bool, bool)> {
     files
         .iter()

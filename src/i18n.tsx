@@ -14,7 +14,34 @@ type Translation = string | { one: string; other: string };
 // Chinese phrases are the source keys; each visible string has one English
 // translation here so component state and presentation stay independent.
 const en: Record<string, Translation> = {
+  "提交之间 Between Commits": "Between Commits",
+  "基于 Oil Git 的独立修改版": "An independent fork of Oil Git",
   打开项目: "Open Project",
+  全仓库分支全景: "Repository branch panorama",
+  "{count} 个分支标识": "{count} branch references",
+  查看真实提交图: "Full commit graph",
+  "每个分支独立列出；同一提交可有多个标识。下方关系图折叠中间提交，连线表示祖先关系，不代表创建来源。远程仅展示本地已有跟踪记录。":
+    "Each branch has its own identity, including shared tips. The graph collapses intermediate commits; edges show ancestry, not branch creation. Remote records are locally available tracking refs only.",
+  "正在读取分支全景…": "Reading branch panorama…",
+  全部分支标识: "All branch references",
+  "{count} 个标识同指": "{count} references at this commit",
+  当前工作树: "Current worktree",
+  不可用: "Unavailable",
+  尚无分支标识: "No branch references yet",
+  查看提交详情: "View commit details",
+  分支祖先关系: "Branch ancestry",
+  "点击分支定位 · 点击提交查看详情":
+    "Select a branch to locate it · Select a commit for details",
+  "关系图已截断；分支标识仍完整显示，未加载的父节点不视为根提交。":
+    "Graph truncated; all branch identities remain listed. Unloaded parents are not root commits.",
+  分支显示方式: "Branch view mode",
+  分支全景: "Panorama",
+  提交图: "Commit graph",
+  展开全部目录: "Expand all folders",
+  折叠全部目录: "Collapse all folders",
+  "包含已跟踪和未忽略的新文件；不展示 .git 和被忽略的新文件。":
+    "Tracked files and non-ignored new files. Git metadata and ignored new files are excluded.",
+
   "打开 Git 项目": "Open Git project",
   打开其他项目: "Open Another Project",
   "打开本地项目，查看分支、提交和文件变化。":
@@ -27,8 +54,8 @@ const en: Record<string, Translation> = {
   仓库历史: "Repository history",
   发生变化的文件数量: "Changed file count",
   "{count} 个文件": { one: "{count} file", other: "{count} files" },
-  源码: "Changes",
-  分支: "History",
+  源码: "Source",
+  分支: "Branches",
   切换主题: "Change theme",
   深色: "Dark",
   浅色: "Light",
@@ -238,8 +265,8 @@ const en: Record<string, Translation> = {
   "请先安装 Git 并重新检测。": "Install Git, then check again.",
   "项目已关闭，请重新打开。": "The project is closed. Open it again.",
   "最近项目路径无效。": "The recent project path is invalid.",
-  "请在 Oil Git 桌面应用中打开。本地仓库读取需要桌面环境。":
-    "Open this in the Oil Git desktop app. Reading local repositories requires the desktop environment.",
+  "请在 Between Commits 桌面应用中打开。本地仓库读取需要桌面环境。":
+    "Open this in the Between Commits desktop app. Reading local repositories requires the desktop environment.",
   "这个项目目录不存在或无法访问。":
     "This project directory does not exist or cannot be accessed.",
   "第一版暂不支持裸仓库，请选择带工作目录的 Git 项目。":
@@ -311,8 +338,8 @@ const en: Record<string, Translation> = {
   "无法监听仓库变化。": "Could not watch for repository changes.",
   "Git 读取请求无效。": "The Git read request is invalid.",
   "文件系统读取失败。": "The file system read failed.",
-  "命令参数无效。运行 oil-git --help 查看用法。":
-    "Invalid command arguments. Run `oil-git --help` for usage.",
+  "命令参数无效。运行 between-commits --help 查看用法。":
+    "Invalid command arguments. Run `between-commits --help` for usage.",
   "Git 读取失败。": "Git could not read the requested data.",
   "无法启动 Git。请检查 Git 安装并重试。":
     "Could not start Git. Check the Git installation and try again.",
@@ -413,7 +440,7 @@ export function detectLanguage(locale?: string | null): Language {
 
 export function loadLanguage(): Language {
   try {
-    const saved = localStorage.getItem("oil-git.language");
+    const saved = localStorage.getItem("between-commits.language");
     if (saved === "en" || saved === "zh-CN") return saved;
   } catch {}
   return detectLanguage(
@@ -445,8 +472,9 @@ export function translate(
 }
 
 const errorMessages: Record<string, string> = {
-  desktopRequired: "请在 Oil Git 桌面应用中打开。本地仓库读取需要桌面环境。",
-  arguments: "命令参数无效。运行 oil-git --help 查看用法。",
+  desktopRequired:
+    "请在 Between Commits 桌面应用中打开。本地仓库读取需要桌面环境。",
+  arguments: "命令参数无效。运行 between-commits --help 查看用法。",
   bare: "裸仓库暂不支持。请打开带工作目录的 Git 项目。",
   binary: "此文件不能按 Git 文本行查询作者。",
   changed: "文件在读取期间发生变化，请重试。",
@@ -526,7 +554,7 @@ export function LanguageProvider({ children }: { children: ReactNode }) {
   const [language, setLanguageState] = useState<Language>(loadLanguage);
   const setLanguage = (value: Language) => {
     try {
-      localStorage.setItem("oil-git.language", value);
+      localStorage.setItem("between-commits.language", value);
     } catch {}
     setLanguageState(value);
   };

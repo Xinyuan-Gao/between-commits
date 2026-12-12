@@ -47,7 +47,7 @@ Outputs are under the selected Cargo target's `release/bundle` directory. Both l
 
 ## Continuous integration
 
-[Desktop CI](https://github.com/oil-oil/oil-git/actions/workflows/build.yml) runs on pushes, pull requests, and manual dispatch:
+[Desktop CI](../.github/workflows/build.yml) runs on pushes, pull requests, and manual dispatch:
 
 | Stage         | Scope                                                                                                                                                                                                                              |
 | ------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |

@@ -8,7 +8,8 @@ export function request<T>(
     return Promise.reject({
       kind: "desktopRequired",
       messageKey: "desktopRequired",
-      message: "请在 Oil Git 桌面应用中打开。本地仓库读取需要桌面环境。",
+      message:
+        "请在 Between Commits 桌面应用中打开。本地仓库读取需要桌面环境。",
     });
   return invoke<T>(command, args);
 }

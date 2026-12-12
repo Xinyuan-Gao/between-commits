@@ -1,9 +1,9 @@
-﻿param([Parameter(ValueFromRemainingArguments = $true)][string[]]$LaunchArguments)
+param([Parameter(ValueFromRemainingArguments = $true)][string[]]$LaunchArguments)
 # Pass arguments as an array to preserve spaces and Unicode paths.
-$TaskAppPath = Join-Path (Split-Path $PSScriptRoot -Parent) 'oil-git.exe'
-if (-not (Test-Path $TaskAppPath)) { $TaskAppPath = Join-Path $env:LOCALAPPDATA 'Oil Git\oil-git.exe' }
+$TaskAppPath = Join-Path (Split-Path $PSScriptRoot -Parent) 'between-commits.exe'
+if (-not (Test-Path $TaskAppPath)) { $TaskAppPath = Join-Path $env:LOCALAPPDATA 'Between Commits\between-commits.exe' }
 if (-not (Test-Path $TaskAppPath)) {
-    throw 'Oil Git was not found. Install the application first. / 未找到 Oil Git，请先安装应用。'
+    throw 'Between Commits was not found. Install the application first. / 未找到 Between Commits，请先安装应用。'
 }
 $TaskCommand = ''
 $TaskLocaleValue = $false

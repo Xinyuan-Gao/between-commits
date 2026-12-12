@@ -38,7 +38,7 @@ fn parse_launch(args: &[String]) -> Result<Option<LaunchRequest>> {
     if args[0] != "open" || args.len() < 2 {
         return Err(Error::new(
             "arguments",
-            "用法：oil-git open <项目路径> [--view changes|history]",
+            "用法：between-commits open <项目路径> [--view changes|history]",
         ));
     }
     let view = if args.len() == 2 {
@@ -109,7 +109,7 @@ fn cli_error(error: &Error, language: CliLanguage) -> String {
         return error.message.clone();
     }
     match error.message_key.as_str() {
-        "arguments" => "Invalid command arguments. Run `oil-git --help` for usage.".into(),
+        "arguments" => "Invalid command arguments. Run `between-commits --help` for usage.".into(),
         "bare" => "Bare repositories are not supported. Open a Git project with a working tree.".into(),
         "binary" => "Line attribution is unavailable for this file.".into(),
         "changed" => "The file changed while it was being read. Try again.".into(),
@@ -175,17 +175,17 @@ fn installed_skill_path(language: CliLanguage) -> PathBuf {
         #[cfg(target_os = "macos")]
         let resource = exe.parent().and_then(|p| p.parent()).map(|p| {
             p.join(if language == CliLanguage::Chinese {
-                "Resources/skills/oil-git/SKILL.zh-CN.md"
+                "Resources/skills/between-commits/SKILL.zh-CN.md"
             } else {
-                "Resources/skills/oil-git/SKILL.md"
+                "Resources/skills/between-commits/SKILL.md"
             })
         });
         #[cfg(not(target_os = "macos"))]
         let resource = exe.parent().map(|p| {
             p.join(if language == CliLanguage::Chinese {
-                "skills/oil-git/SKILL.zh-CN.md"
+                "skills/between-commits/SKILL.zh-CN.md"
             } else {
-                "skills/oil-git/SKILL.md"
+                "skills/between-commits/SKILL.md"
             })
         });
         if let Some(path) = resource {
@@ -195,9 +195,9 @@ fn installed_skill_path(language: CliLanguage) -> PathBuf {
         }
     }
     PathBuf::from(env!("CARGO_MANIFEST_DIR")).join(if language == CliLanguage::Chinese {
-        "../skills/oil-git/SKILL.zh-CN.md"
+        "../skills/between-commits/SKILL.zh-CN.md"
     } else {
-        "../skills/oil-git/SKILL.md"
+        "../skills/between-commits/SKILL.md"
     })
 }
 #[derive(Clone, Serialize, Deserialize)]
@@ -462,6 +462,15 @@ async fn get_history(
         .await
 }
 #[tauri::command]
+async fn get_branch_overview(
+    state: State<'_, AppState>,
+    repo_id: String,
+    expected: String,
+) -> Result<git::BranchOverview> {
+    let (git, repo) = context(&state, &repo_id)?;
+    blocking(move || git.branch_overview(&repo, &expected)).await
+}
+#[tauri::command]
 async fn get_project_files(
     state: State<'_, AppState>,
     repo_id: String,
@@ -561,7 +570,7 @@ pub fn run() {
         let status = if raw_args.len() == 1 {
             lfs::run_clean()
         } else {
-            eprintln!("oil-git: invalid hidden LFS clean arguments");
+            eprintln!("between-commits: invalid hidden LFS clean arguments");
             2
         };
         std::process::exit(status);
@@ -573,7 +582,7 @@ pub fn run() {
         let status = if raw_args.len() == 1 {
             lfs::run_filter_process()
         } else {
-            eprintln!("oil-git: invalid hidden LFS filter-process arguments");
+            eprintln!("between-commits: invalid hidden LFS filter-process arguments");
             2
         };
         std::process::exit(status);
@@ -589,30 +598,33 @@ pub fn run() {
     }
     if args.first().is_some_and(|a| a == "--help" || a == "-h") {
         if language == CliLanguage::Chinese {
-            println!("Oil Git 只读 Git 查看工具\n\n用法：\n打开：oil-git open <项目路径> [--view changes|history]\n读取：oil-git inspect <项目路径> --json\nSkill：oil-git skill [--path]\n语言：oil-git --lang en|zh-CN <命令>\n无参数启动桌面界面。");
+            println!("Between Commits 只读 Git 查看工具\n\n用法：\n打开：between-commits open <项目路径> [--view changes|history]\n读取：between-commits inspect <项目路径> --json\nSkill：between-commits skill [--path]\n语言：between-commits --lang en|zh-CN <命令>\n无参数启动桌面界面。");
         } else {
-            println!("Oil Git read-only Git viewer\n\nUsage:\nOpen: oil-git open <project-path> [--view changes|history]\nInspect: oil-git inspect <project-path> --json\nSkill: oil-git skill [--path]\nLanguage: oil-git --lang en|zh-CN <command>\nRun without arguments to launch the desktop app.");
+            println!("Between Commits read-only Git viewer\n\nUsage:\nOpen: between-commits open <project-path> [--view changes|history]\nInspect: between-commits inspect <project-path> --json\nSkill: between-commits skill [--path]\nLanguage: between-commits --lang en|zh-CN <command>\nRun without arguments to launch the desktop app.");
         }
         return;
     }
     if args.first().is_some_and(|a| a == "--version") {
-        println!("oil-git {}", env!("CARGO_PKG_VERSION"));
+        println!("between-commits {}", env!("CARGO_PKG_VERSION"));
         return;
     }
     if args.first().is_some_and(|a| a == "skill") {
         if args.len() == 1 {
             if language == CliLanguage::Chinese {
-                print!("{}", include_str!("../../skills/oil-git/SKILL.zh-CN.md"));
+                print!(
+                    "{}",
+                    include_str!("../../skills/between-commits/SKILL.zh-CN.md")
+                );
             } else {
-                print!("{}", include_str!("../../skills/oil-git/SKILL.md"));
+                print!("{}", include_str!("../../skills/between-commits/SKILL.md"));
             }
         } else if args.len() == 2 && args[1] == "--path" {
             println!("{}", installed_skill_path(language).display());
         } else {
             if language == CliLanguage::Chinese {
-                eprintln!("用法：oil-git skill [--path]");
+                eprintln!("用法：between-commits skill [--path]");
             } else {
-                eprintln!("Usage: oil-git skill [--path]");
+                eprintln!("Usage: between-commits skill [--path]");
             }
             std::process::exit(2);
         }
@@ -627,7 +639,7 @@ pub fn run() {
         } else {
             Err(Error::new(
                 "arguments",
-                "用法：oil-git inspect <项目路径> --json",
+                "用法：between-commits inspect <项目路径> --json",
             ))
         };
         match result {
@@ -690,6 +702,7 @@ pub fn run() {
             activate_repository,
             get_snapshot,
             get_history,
+            get_branch_overview,
             get_project_files,
             get_file_content,
             get_commit,
@@ -699,7 +712,7 @@ pub fn run() {
             open_git_install
         ])
         .run(tauri::generate_context!())
-        .expect("无法启动 Oil Git");
+        .expect("无法启动 Between Commits");
 }
 
 #[cfg(test)]

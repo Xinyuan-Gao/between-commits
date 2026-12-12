@@ -1,0 +1,105 @@
+.branch-overview {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  height: 100%;
+  overflow: hidden;
+}
+.overview-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 18px 20px 8px;
+}
+.overview-heading > div {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+.overview-heading strong {
+  font-size: 17px;
+}
+.overview-heading span,
+.overview-note,
+.overview-kind,
+.overview-branch-meta,
+.overview-worktree,
+.overview-graph-heading span {
+  color: var(--muted);
+  font-size: 12px;
+}
+.overview-note {
+  margin: 4px 20px 12px;
+  line-height: 1.7;
+}
+.overview-branches {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(205px, 1fr));
+  gap: 8px;
+  padding: 2px 20px 14px;
+  max-height: 42%;
+  flex-shrink: 0;
+  overflow: auto;
+}
+.overview-branch {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  text-align: left;
+  gap: 7px;
+  padding: 10px 12px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  min-width: 0;
+  background: var(--bg);
+  color: var(--text);
+}
+.overview-branch:hover,
+.overview-branch.selected {
+  background: var(--selection);
+  border-color: var(--accent);
+}
+.overview-branch-name,
+.overview-branch-meta,
+.overview-worktree {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  min-width: 0;
+}
+.overview-branch-name strong {
+  overflow-wrap: anywhere;
+  flex: 1;
+  font-size: 13px;
+}
+.overview-kind {
+  font-size: 10px;
+  flex-shrink: 0;
+}
+.overview-branch-meta b {
+  color: var(--accent);
+  font-size: 11px;
+}
+.overview-worktree {
+  overflow-wrap: anywhere;
+  line-height: 1.4;
+}
+.overview-selection,
+.overview-graph-heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  padding: 9px 20px;
+  border-top: 1px solid var(--border);
+  font-size: 12px;
+}
+.overview-selection {
+  background: var(--selection);
+}
+.branch-overview .graph-viewport {
+  flex: 1;
+  min-height: 100px;
+}

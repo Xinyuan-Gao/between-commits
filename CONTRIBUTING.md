@@ -1,8 +1,8 @@
-# Contributing to Oil Git
+# Contributing to Between Commits
 
 [简体中文](docs/zh-CN/contributing.md)
 
-Oil Git is a read-only desktop viewer for real Git repositories. Contributions should help people understand branches, commits, and changes without altering the repository they are viewing.
+Between Commits is a read-only desktop viewer for real Git repositories. Contributions should help people understand branches, commits, and changes without altering the repository they are viewing.
 
 ## Issues and proposals
 

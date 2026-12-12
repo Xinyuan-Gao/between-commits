@@ -1,15 +1,15 @@
 #!/bin/sh
 # Read-only Agent launcher; no Node or Python runtime is needed.
-if [ -n "${OIL_GIT_APP:-}" ]; then
-  task_app_path="$OIL_GIT_APP"
-elif [ "${0%/Contents/Resources/bin/oil-git}" != "$0" ]; then
-  task_app_path="${0%/Contents/Resources/bin/oil-git}"
-elif [ -d '/Applications/Oil Git.app' ]; then
-  task_app_path='/Applications/Oil Git.app'
-elif [ -d "$HOME/Applications/Oil Git.app" ]; then
-  task_app_path="$HOME/Applications/Oil Git.app"
+if [ -n "${BETWEEN_COMMITS_APP:-}" ]; then
+  task_app_path="$BETWEEN_COMMITS_APP"
+elif [ "${0%/Contents/Resources/bin/between-commits}" != "$0" ]; then
+  task_app_path="${0%/Contents/Resources/bin/between-commits}"
+elif [ -d '/Applications/Between Commits.app' ]; then
+  task_app_path='/Applications/Between Commits.app'
+elif [ -d "$HOME/Applications/Between Commits.app" ]; then
+  task_app_path="$HOME/Applications/Between Commits.app"
 else
-  printf '%s\n' 'Oil Git.app was not found. Install it or set OIL_GIT_APP to its full path.' '未找到 Oil Git.app。请安装应用，或用 OIL_GIT_APP 指定完整路径。' >&2
+  printf '%s\n' 'Between Commits.app was not found. Install it or set BETWEEN_COMMITS_APP to its full path.' '未找到 Between Commits.app。请安装应用，或用 BETWEEN_COMMITS_APP 指定完整路径。' >&2
   exit 1
 fi
 # Normalize the open path before Launch Services changes the working directory.
@@ -40,5 +40,7 @@ while [ "$task_arguments_remaining" -gt 0 ]; do
 done
 case "$task_command" in
   ''|open) exec /usr/bin/open -n -a "$task_app_path" --args "$@" ;;
-  *) exec "$task_app_path/Contents/MacOS/oil-git" "$@" ;;
+  *)
+    task_executable=$(/usr/libexec/PlistBuddy -c 'Print :CFBundleExecutable' "$task_app_path/Contents/Info.plist") || exit 1
+    exec "$task_app_path/Contents/MacOS/$task_executable" "$@" ;;
 esac

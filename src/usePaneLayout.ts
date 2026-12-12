@@ -5,7 +5,9 @@ type Pane = "sidebar" | "detail";
 const defaults = { sidebar: 250, detail: 420 };
 function saved(pane: Pane) {
   try {
-    const value = Number(localStorage.getItem("oil-git." + pane + "-width"));
+    const value = Number(
+      localStorage.getItem("between-commits." + pane + "-width"),
+    );
     return Number.isFinite(value) && value >= 180 && value <= 4096
       ? value
       : defaults[pane];
@@ -69,7 +71,7 @@ export function usePaneLayout(shell: RefObject<HTMLDivElement | null>) {
   const persist = (pane: Pane) => {
     try {
       localStorage.setItem(
-        "oil-git." + pane + "-width",
+        "between-commits." + pane + "-width",
         String(preferred.current[pane]),
       );
     } catch {
